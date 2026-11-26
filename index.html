@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Matching Puzzle Game</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#0f172a;
+    color:white;
+    text-align:center;
+}
+
+h1{margin-top:20px;}
+
+#menu{
+    margin:20px;
+}
+
+select, button{
+    padding:10px 15px;
+    font-size:16px;
+    border:none;
+    border-radius:8px;
+    margin:5px;
+    cursor:pointer;
+}
+
+button{
+    background:#22c55e;
+    color:black;
+    font-weight:bold;
+}
+
+#info{
+    margin:15px;
+    font-size:18px;
+}
+
+#game{
+    display:grid;
+    gap:10px;
+    justify-content:center;
+    margin-top:20px;
+}
+
+.card{
+    width:70px;
+    height:70px;
+    background:#1e293b;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:32px;
+    cursor:pointer;
+    border-radius:10px;
+}
+    
+.card.open, .card.matched{
+    background:#38bdf8;
+    color:black;
+    cursor:default;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Memory Matching Game</h1>
+
+<div id="menu">
+    <select id="level">
+        <option value="4">Easy (4 Pairs)</option>
+        <option value="8">Medium (8 Pairs)</option>
+        <option value="12">Hard (12 Pairs)</option>
+    </select>
+    <button onclick="startGame()">Start Game</button>
+    <button onclick="restart()">Restart</button>
+</div>
+
+<div id="info">
+    Time: <span id="time">0</span> sec
+</div>
+
+<div id="game"></div>
+
+<script>
+let firstCard=null;
+let secondCard=null;
+let lock=false;
+let matched=0;
+let timer=0;
+let interval;
+
+const icons=["🍎","🍌","🍇","🍒","🍓","🍍","🥝","🍑","🍉","🥥","🍋","🍊"];
+
+function startGame(){
+    clearInterval(interval);
+    timer=0;
+    document.getElementById("time").innerText=timer;
+    interval=setInterval(()=>{ 
+        timer++; 
+        document.getElementById("time").innerText=timer; 
+    },1000);
+
+    matched=0;
+    firstCard=null;
+    secondCard=null;
+
+    const pairs=parseInt(document.getElementById("level").value);
+    let cards=[];
+
+    for(let i=0;i<pairs;i++){
+        cards.push(icons[i]);
+        cards.push(icons[i]);
+    }
+
+    cards.sort(()=>0.5-Math.random());
+
+    const game=document.getElementById("game");
+    game.innerHTML="";
+    let cols = pairs<=4 ? 4 : pairs<=8 ? 4 : 6;
+    game.style.gridTemplateColumns=`repeat(${cols},70px)`;
+
+    cards.forEach(icon=>{
+        const div=document.createElement("div");
+        div.className="card";
+        div.innerText="";
+        div.dataset.icon=icon;
+        div.onclick=()=>flip(div);
+        game.appendChild(div);
+    });
+}
+
+function flip(card){
+    if(lock || card.classList.contains("open") || card.classList.contains("matched")) return;
+
+    card.classList.add("open");
+    card.innerText=card.dataset.icon;
+
+    if(!firstCard){
+        firstCard=card;
+    }else{
+        secondCard=card;
+        checkMatch();
+    }
+}
+
+function checkMatch(){
+    if(firstCard.dataset.icon===secondCard.dataset.icon){
+        firstCard.classList.add("matched");
+        secondCard.classList.add("matched");
+        matched+=2;
+        resetTurn();
+
+        const total=document.querySelectorAll(".card").length;
+        if(matched===total){
+            clearInterval(interval);
+            setTimeout(()=>alert("You Win! Time: "+timer+" seconds"),300);
+        }
+    }else{
+        lock=true;
+        setTimeout(()=>{
+            firstCard.classList.remove("open");
+            secondCard.classList.remove("open");
+            firstCard.innerText="";
+            secondCard.innerText="";
+            resetTurn();
+        },800);
+    }
+}
+
+function resetTurn(){
+    [firstCard,secondCard,lock]=[null,null,false];
+}
+
+function restart(){
+    startGame();
+}
+</script>
+©2026 Great Hands of stevekim
+</body>
+</html>
+    
+    
+    
